@@ -1,8 +1,7 @@
 import ListaServicios from '../organisms/ListaServicios.jsx'
 import Boton from '../atoms/Boton.jsx'
-import { servicios } from '../../scripts/servicios.js'
 
-function Inicio({ agregar, setPagina }) {
+function Inicio({ servicios, errorServicios, agregar, setPagina }) {
   const destacados = servicios.filter((s) => s.destacado)
 
   return (
@@ -14,6 +13,8 @@ function Inicio({ agregar, setPagina }) {
 
       <h3>Servicios Destacados</h3>
       <br />
+
+      {errorServicios && <p className="error">{errorServicios}</p>}
 
       <ListaServicios servicios={destacados} agregar={agregar} />
 

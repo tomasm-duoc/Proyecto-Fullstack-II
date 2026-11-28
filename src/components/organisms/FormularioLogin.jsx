@@ -3,17 +3,17 @@ import CampoFormulario from '../molecules/CampoFormulario.jsx'
 import Input from '../atoms/Input.jsx'
 import Boton from '../atoms/Boton.jsx'
 import { dominiosPermitidos, esCorreoValido, esPasswordValida } from '../../scripts/validaciones.js'
+import { iniciarSesion } from '../../scripts/api.js'
 
-function FormularioLogin() {
+function FormularioLogin({ onLogin }) {
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
   const [error, setError] = useState('')
-  const [exito, setExito] = useState('')
+  const [cargando, setCargando] = useState(false)
 
-  function ingresar(e) {
+  async function ingresar(e) {
     e.preventDefault()
     setError('')
-    setExito('')
 
     if (!esCorreoValido(email)) {
       const lista = dominiosPermitidos.map((d) => '@' + d).join(', ')
@@ -26,8 +26,14 @@ function FormularioLogin() {
       return
     }
 
-    setExito('Ingreso correcto')
-    // aquí va el resto de la lógica de login.js
+    setCargando(true)
+    try {
+      const datos = await iniciarSesion(email.trim().toLowerCase(), pass)
+      onLogin(datos)
+    } catch (err) {
+      setError(err.message)
+      setCargando(false)
+    }
   }
 
   return (
@@ -36,16 +42,31 @@ function FormularioLogin() {
       <br />
       <form onSubmit={ingresar} noValidate>
         <CampoFormulario etiqueta="Correo Electrónico:" id="email-login">
-          <Input tipo="email" id="email-login" valor={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            tipo="email"
+            id="email-login"
+            valor={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            placeholder="nombre@duoc.cl"
+            maxLength={100}
+          />
         </CampoFormulario>
         <CampoFormulario etiqueta="Contraseña:" id="pass-login">
-          <Input tipo="password" id="pass-login" valor={pass} onChange={(e) => setPass(e.target.value)} />
+          <Input
+            tipo="password"
+            id="pass-login"
+            valor={pass}
+            onChange={(e) => setPass(e.target.value)}
+            autoComplete="current-password"
+            placeholder="Entre 4 y 10 caracteres"
+            maxLength={10}
+          />
         </CampoFormulario>
-        <Boton texto="Ingresar" tipo="submit" />
+        <Boton texto={cargando ? 'Ingresando...' : 'Ingresar'} tipo="submit" />
       </form>
 
       {error && <p className="error">{error}</p>}
-      {exito && <p className="exito">{exito}</p>}
     </div>
   )
 }

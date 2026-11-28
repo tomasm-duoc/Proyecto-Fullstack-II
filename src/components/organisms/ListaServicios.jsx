@@ -9,7 +9,7 @@ function ListaServicios({ servicios, agregar }) {
           nombre={s.nombre}
           precio={s.precio}
           img={s.img}
-          alt={s.alt}
+          alt={s.alt || s.nombre}
           onAgregar={() => agregar(s)}
         />
       ))}

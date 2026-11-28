@@ -1,7 +1,7 @@
 import FormularioLogin from '../organisms/FormularioLogin.jsx'
 
-function Login() {
-  return <FormularioLogin />
+function Login({ onLogin }) {
+  return <FormularioLogin onLogin={onLogin} />
 }
 
 export default Login

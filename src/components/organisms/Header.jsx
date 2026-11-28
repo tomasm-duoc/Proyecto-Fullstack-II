@@ -1,7 +1,12 @@
-function Header({ setPagina, cantidad }) {
+function Header({ setPagina, cantidad, sesion, cerrarSesion }) {
   function ir(e, pagina) {
     e.preventDefault()
     setPagina(pagina)
+  }
+
+  function salir(e) {
+    e.preventDefault()
+    cerrarSesion()
   }
 
   return (
@@ -13,7 +18,13 @@ function Header({ setPagina, cantidad }) {
           <li><a href="#" onClick={(e) => ir(e, 'catalogo')}>Catálogo</a></li>
           <li><a href="#" onClick={(e) => ir(e, 'contacto')}>Contacto</a></li>
           <li><a href="#" onClick={(e) => ir(e, 'carrito')}>Carrito ({cantidad})</a></li>
-          <li><a href="#" onClick={(e) => ir(e, 'login')}>Iniciar Sesión</a></li>
+          {sesion && <li><a href="#" onClick={(e) => ir(e, 'pedidos')}>Mis pedidos</a></li>}
+          {sesion && sesion.rol === 'ADMIN' && (
+            <li><a href="#" onClick={(e) => ir(e, 'admin')}>Administración</a></li>
+          )}
+          {!sesion && <li><a href="#" onClick={(e) => ir(e, 'registro')}>Registrarse</a></li>}
+          {!sesion && <li><a href="#" onClick={(e) => ir(e, 'login')}>Iniciar Sesión</a></li>}
+          {sesion && <li><a href="#" onClick={salir}>Salir ({sesion.nombre})</a></li>}
         </ul>
       </nav>
     </header>
