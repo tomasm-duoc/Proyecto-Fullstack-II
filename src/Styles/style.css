@@ -424,3 +424,61 @@ main > h2 {
   border-top: 1px solid var(--verde-borde);
   color: var(--verde-oscuro);
 }
+
+/* ---------- Detalle y acciones secundarias ---------- */
+.card-acciones {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-acciones button {
+  margin-top: 0;
+}
+
+.btn-secundario {
+  margin-top: 0;
+  padding: 6px 10px;
+  background: var(--verde-claro);
+  color: var(--verde-oscuro);
+  border: 1px solid var(--verde-borde);
+}
+
+.btn-secundario:hover {
+  background: var(--verde-borde);
+}
+
+.detalle-box {
+  background: white;
+  border: 2px solid var(--verde);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detalle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.detalle-header h3 {
+  margin-bottom: 0;
+}
+
+.detalle-img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  background: var(--verde-claro);
+  border-radius: 6px;
+}
+
+.detalle-meta {
+  color: var(--verde-oscuro);
+}
