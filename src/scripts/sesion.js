@@ -29,3 +29,11 @@ export function borrarSesion() {
 export function esAdmin(sesion) {
   return !!sesion && sesion.rol === 'ADMIN'
 }
+
+export function esVendedor(sesion) {
+  return !!sesion && sesion.rol === 'VENDEDOR'
+}
+
+export function puedeVerTodosLosPedidos(sesion) {
+  return esAdmin(sesion) || esVendedor(sesion)
+}

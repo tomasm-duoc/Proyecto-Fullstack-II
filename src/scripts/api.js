@@ -1,18 +1,23 @@
-// Todas las llamadas al backend estan aqui.
-import { leerSesion } from './sesion.js'
+// Todas las llamadas a los 3 microservicios REST estan centralizadas aqui.
+import { borrarSesion, leerSesion } from './sesion.js'
 
-const BASE_URL = 'http://localhost:8080/api'
+const AUTH_URL = (import.meta.env.VITE_AUTH_API_URL || 'http://localhost:8081/api/v1').replace(/\/+$/, '')
+const SERVICIOS_URL = (import.meta.env.VITE_SERVICIOS_API_URL || 'http://localhost:8082/api/v1').replace(/\/+$/, '')
+const PEDIDOS_URL = (import.meta.env.VITE_PEDIDOS_API_URL || 'http://localhost:8083/api/v1').replace(/\/+$/, '')
 
-async function llamar(ruta, opciones = {}) {
+async function llamar(baseUrl, ruta, opciones = {}) {
   const sesion = leerSesion()
-  const headers = { 'Content-Type': 'application/json' }
-  if (sesion) {
+  const esAuthPublico = ruta === '/auth/login' || ruta === '/auth/registro'
+  const envioToken = Boolean(sesion && sesion.token && !esAuthPublico)
+
+  const headers = { 'Content-Type': 'application/json', ...(opciones.headers || {}) }
+  if (envioToken) {
     headers.Authorization = 'Bearer ' + sesion.token
   }
 
   let respuesta
   try {
-    respuesta = await fetch(BASE_URL + ruta, { ...opciones, headers })
+    respuesta = await fetch(baseUrl + ruta, { ...opciones, headers })
   } catch {
     throw new Error('No se pudo conectar con el servidor')
   }
@@ -28,57 +33,77 @@ async function llamar(ruta, opciones = {}) {
   }
 
   if (!respuesta.ok) {
-    let mensaje = 'Error ' + respuesta.status
-    if (datos && datos.message) {
-      mensaje = datos.message
-    } else if (respuesta.status === 401) {
-      mensaje = 'Tu sesión expiró. Cierra sesión e inicia nuevamente.'
-    } else if (respuesta.status === 403) {
-      mensaje = 'No tienes permisos para esta acción'
+    if (respuesta.status === 401 && envioToken) {
+      borrarSesion()
+      window.dispatchEvent(new Event('sesion-expirada'))
     }
+
+    const mensajesPorDefecto = {
+      400: 'Datos inválidos. Revisa los campos ingresados.',
+      401: 'Tu sesión expiró o no estás autenticado. Inicia sesión nuevamente.',
+      403: 'No tienes permisos para esta acción.',
+      404: 'El recurso solicitado no existe.',
+      409: 'Conflicto: el recurso ya existe o tiene registros asociados.',
+      503: 'El microservicio solicitado no está disponible en este momento.',
+    }
+
+    const mensaje = (datos && datos.message) || mensajesPorDefecto[respuesta.status] || ('Error ' + respuesta.status)
     const error = new Error(mensaje)
     error.status = respuesta.status
+    error.data = datos
     throw error
   }
 
   return datos
 }
 
-// Servicios
-export function obtenerServicios() {
-  return llamar('/servicios')
-}
-
-export function crearServicio(datos) {
-  return llamar('/servicios', { method: 'POST', body: JSON.stringify(datos) })
-}
-
-export function actualizarServicio(id, datos) {
-  return llamar('/servicios/' + id, { method: 'PUT', body: JSON.stringify(datos) })
-}
-
-export function eliminarServicio(id) {
-  return llamar('/servicios/' + id, { method: 'DELETE' })
-}
-
-// Autenticacion
+// Microservicio de Usuarios (8081)
 export function iniciarSesion(correo, password) {
-  return llamar('/auth/login', { method: 'POST', body: JSON.stringify({ correo, password }) })
+  return llamar(AUTH_URL, '/auth/login', { method: 'POST', body: JSON.stringify({ correo, password }) })
 }
 
 export function registrarse(nombre, correo, password) {
-  return llamar('/auth/registro', { method: 'POST', body: JSON.stringify({ nombre, correo, password }) })
+  return llamar(AUTH_URL, '/auth/registro', { method: 'POST', body: JSON.stringify({ nombre, correo, password }) })
 }
 
 export function renovarToken() {
-  return llamar('/auth/refresh', { method: 'POST' })
+  return llamar(AUTH_URL, '/auth/refresh', { method: 'POST' })
 }
 
-// Pedidos
+// Microservicio de Servicios (8082)
+export function obtenerServicios() {
+  return llamar(SERVICIOS_URL, '/servicios')
+}
+
+export function obtenerServicio(id) {
+  return llamar(SERVICIOS_URL, '/servicios/' + id)
+}
+
+export function crearServicio(datos) {
+  return llamar(SERVICIOS_URL, '/servicios', { method: 'POST', body: JSON.stringify(datos) })
+}
+
+export function actualizarServicio(id, datos) {
+  return llamar(SERVICIOS_URL, '/servicios/' + id, { method: 'PUT', body: JSON.stringify(datos) })
+}
+
+export function eliminarServicio(id) {
+  return llamar(SERVICIOS_URL, '/servicios/' + id, { method: 'DELETE' })
+}
+
+// Microservicio de Pedidos (8083)
 export function crearPedido(items) {
-  return llamar('/pedidos', { method: 'POST', body: JSON.stringify({ items }) })
+  return llamar(PEDIDOS_URL, '/pedidos', { method: 'POST', body: JSON.stringify({ items }) })
 }
 
 export function misPedidos() {
-  return llamar('/pedidos/mios')
+  return llamar(PEDIDOS_URL, '/pedidos/mios')
+}
+
+export function todosLosPedidos() {
+  return llamar(PEDIDOS_URL, '/pedidos')
+}
+
+export function obtenerPedido(id) {
+  return llamar(PEDIDOS_URL, '/pedidos/' + id)
 }
