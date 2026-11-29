@@ -23,8 +23,9 @@ describe('Pruebas de esCorreoValido', () => {
     expect(esCorreoValido('@duoc.cl')).toBe(false)
   })
 
-  it('[falla a propósito] debería aceptar un dominio no permitido (@hotmail.com)', () => {
-    expect(esCorreoValido('ana@hotmail.com')).toBe(true)
+  it('debería rechazar un correo vacío o sin usuario antes de la arroba', () => {
+    expect(esCorreoValido('')).toBe(false)
+    expect(esCorreoValido('   ')).toBe(false)
   })
 })
 
@@ -42,8 +43,8 @@ describe('Pruebas de esPasswordValida', () => {
     expect(esPasswordValida('12345678901')).toBe(false)
   })
 
-  it('[falla a propósito] debería aceptar una contraseña de 3 caracteres', () => {
-    expect(esPasswordValida('123')).toBe(true)
+  it('debería rechazar una contraseña vacía', () => {
+    expect(esPasswordValida('')).toBe(false)
   })
 })
 

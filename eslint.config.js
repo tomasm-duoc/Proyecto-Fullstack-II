@@ -19,12 +19,13 @@ export default defineConfig([
     },
   },
   {
-    files: ['tests/**/*.spec.js'],
+    files: ['tests/**/*.spec.{js,jsx}'],
     languageOptions: {
       globals: {
         ...globals.browser,
         ...globals.jasmine,
       },
+      parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
 ])

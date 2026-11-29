@@ -1,6 +1,7 @@
 import {
   agregarAlCarrito,
   quitarDelCarrito,
+  calcularSubtotal,
   calcularTotal,
   contarProductos,
   formatearPrecio,
@@ -45,14 +46,15 @@ describe('Pruebas del carrito', () => {
     expect(formatearPrecio(35000)).toBe('$35.000')
   })
 
-  it('[falla a propósito] debería calcular un total incorrecto de 100000', () => {
-    let carrito = agregarAlCarrito([], pantalla)
-    carrito = agregarAlCarrito(carrito, pantalla)
-    carrito = agregarAlCarrito(carrito, mantenimiento)
-    expect(calcularTotal(carrito)).toBe(100000)
+  it('debería calcular el subtotal de un ítem', () => {
+    expect(calcularSubtotal({ ...pantalla, cantidad: 3 })).toBe(105000)
   })
 
-  it('[falla a propósito] debería dar formato con coma en vez de punto', () => {
-    expect(formatearPrecio(35000)).toBe('$35,000')
+  it('debería conservar otros servicios al quitar uno del carrito', () => {
+    let carrito = agregarAlCarrito([], pantalla)
+    carrito = agregarAlCarrito(carrito, mantenimiento)
+    const filtrado = quitarDelCarrito(carrito, 1)
+    expect(filtrado.length).toBe(1)
+    expect(filtrado[0].id).toBe(2)
   })
 })
