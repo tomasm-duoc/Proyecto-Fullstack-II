@@ -19,6 +19,9 @@ Aplicación web de la tienda de servicios técnicos **RestauraSiempre**, constru
    - Lint: `npm run lint`
    - Build de producción: `npm run build`
    - Pruebas unitarias (Karma + Jasmine): `npm test`
+4. **Ejecución con Docker (Nginx en puerto `5173`):**
+   - Desde la carpeta padre (`fullstack_miau`), ejecuta `docker compose up --build -d` para levantar MySQL, los 3 microservicios y este frontend en contenedor.
+   - Para construir solo la imagen del frontend: `docker build -t restaurasiempre-frontend .` y ejecutar `docker run -p 5173:80 restaurasiempre-frontend`.
 
 ## Conexión a los Microservicios
 Configurado en [src/scripts/api.js](src/scripts/api.js) con soporte opcional de variables de entorno:
