@@ -29,7 +29,12 @@ function Ordenes() {
 
   return (
     <div className="admin-box">
-      <h2>Órdenes registradas</h2>
+      <div className="detalle-header">
+        <h2>Órdenes registradas</h2>
+        {!cargando && !error && (
+          <span className="badge bg-success">{pedidos.length} órdenes</span>
+        )}
+      </div>
       <br />
       {cargando && <p>Cargando órdenes...</p>}
       {error && <p className="error">{error}</p>}

@@ -123,8 +123,8 @@ function PanelServicios({ servicios, recargar }) {
       {exito && <p className="exito">{exito}</p>}
 
       <h3 className="titulo-tabla">Servicios existentes</h3>
-      <div className="tabla-scroll">
-        <table className="tabla-admin">
+      <div className="table-responsive tabla-scroll">
+        <table className="table align-middle tabla-admin">
           <thead>
             <tr>
               <th>Nombre</th>

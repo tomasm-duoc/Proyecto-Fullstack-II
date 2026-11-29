@@ -102,7 +102,7 @@ function App() {
         sesion={sesion}
         cerrarSesion={cerrarSesion}
       />
-      <main>
+      <main className="container py-4">
         {pagina === 'inicio' && (
           !vendedorActivo
             ? <Inicio servicios={servicios} errorServicios={errorServicios} agregar={agregar} setPagina={setPagina} />

@@ -14,10 +14,10 @@ function Header({ setPagina, cantidad, sesion, cerrarSesion }) {
   // Vista restringida para VENDEDOR: solo catalogo (lista/detalle) y ordenes (lista/detalle)
   if (esVendedor(sesion)) {
     return (
-      <header>
-        <h1>Restaurasiempre</h1>
+      <header className="d-flex flex-wrap justify-content-between align-items-center">
+        <h1 className="mb-0">Restaurasiempre</h1>
         <nav>
-          <ul>
+          <ul className="nav-links d-flex flex-wrap gap-3 list-unstyled mb-0">
             <li><a href="#" onClick={(e) => ir(e, 'catalogo')}>Catálogo</a></li>
             <li><a href="#" onClick={(e) => ir(e, 'ordenes')}>Órdenes</a></li>
             <li><a href="#" onClick={salir}>Salir ({sesion.nombre})</a></li>
@@ -28,10 +28,10 @@ function Header({ setPagina, cantidad, sesion, cerrarSesion }) {
   }
 
   return (
-    <header>
-      <h1>Restaurasiempre</h1>
+    <header className="d-flex flex-wrap justify-content-between align-items-center">
+      <h1 className="mb-0">Restaurasiempre</h1>
       <nav>
-        <ul>
+        <ul className="nav-links d-flex flex-wrap gap-3 list-unstyled mb-0">
           <li><a href="#" onClick={(e) => ir(e, 'inicio')}>Inicio</a></li>
           <li><a href="#" onClick={(e) => ir(e, 'catalogo')}>Catálogo</a></li>
           <li><a href="#" onClick={(e) => ir(e, 'contacto')}>Contacto</a></li>
