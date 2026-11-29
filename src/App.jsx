@@ -8,15 +8,16 @@ import Carrito from './components/pages/Carrito.jsx'
 import Login from './components/pages/Login.jsx'
 import Registro from './components/pages/Registro.jsx'
 import MisPedidos from './components/pages/MisPedidos.jsx'
+import Ordenes from './components/pages/Ordenes.jsx'
 import Admin from './components/pages/Admin.jsx'
 import { agregarAlCarrito, quitarDelCarrito, contarProductos } from './scripts/carrito.js'
 import { obtenerServicios, renovarToken } from './scripts/api.js'
-import { leerSesion, guardarSesion, borrarSesion, esAdmin } from './scripts/sesion.js'
+import { leerSesion, guardarSesion, borrarSesion, esAdmin, esVendedor, puedeVerTodosLosPedidos } from './scripts/sesion.js'
 
 function App() {
-  const [pagina, setPagina] = useState('inicio')
-  const [carrito, setCarrito] = useState([])
   const [sesion, setSesion] = useState(leerSesion) // al recargar, la sesion se lee de localStorage
+  const [pagina, setPagina] = useState(() => (esVendedor(leerSesion()) ? 'ordenes' : 'inicio'))
+  const [carrito, setCarrito] = useState([])
   const [servicios, setServicios] = useState([])
   const [errorServicios, setErrorServicios] = useState('')
 
@@ -37,7 +38,8 @@ function App() {
   // Al abrir la app con una sesion guardada: pedir un token nuevo.
   // Si el token ya no sirve (401), se cierra la sesion.
   useEffect(() => {
-    if (sesion) {
+    const guardada = leerSesion()
+    if (guardada) {
       renovarToken()
         .then((datos) => {
           guardarSesion(datos)
@@ -47,9 +49,20 @@ function App() {
           if (err.status === 401) {
             borrarSesion()
             setSesion(null)
+            setPagina('inicio')
           }
         })
     }
+  }, [])
+
+  // Si una peticion autenticada recibe 401, api.js limpia localStorage y notifica a la app.
+  useEffect(() => {
+    function alExpirar() {
+      setSesion(null)
+      setPagina('inicio')
+    }
+    window.addEventListener('sesion-expirada', alExpirar)
+    return () => window.removeEventListener('sesion-expirada', alExpirar)
   }, [])
 
   function agregar(servicio) {
@@ -63,7 +76,7 @@ function App() {
   function entrar(datos) {
     guardarSesion(datos)
     setSesion(datos)
-    setPagina('inicio')
+    setPagina(esVendedor(datos) ? 'ordenes' : 'inicio')
   }
 
   function cerrarSesion() {
@@ -71,6 +84,8 @@ function App() {
     setSesion(null)
     setPagina('inicio')
   }
+
+  const vendedorActivo = esVendedor(sesion)
 
   const restringido = (
     <div className="form-box">
@@ -89,24 +104,34 @@ function App() {
       />
       <main>
         {pagina === 'inicio' && (
-          <Inicio servicios={servicios} errorServicios={errorServicios} agregar={agregar} setPagina={setPagina} />
+          !vendedorActivo
+            ? <Inicio servicios={servicios} errorServicios={errorServicios} agregar={agregar} setPagina={setPagina} />
+            : restringido
         )}
         {pagina === 'catalogo' && (
-          <Catalogo servicios={servicios} errorServicios={errorServicios} agregar={agregar} />
-        )}
-        {pagina === 'contacto' && <Contacto />}
-        {pagina === 'carrito' && (
-          <Carrito
-            carrito={carrito}
-            quitar={quitar}
-            vaciar={() => setCarrito([])}
-            sesion={sesion}
-            setPagina={setPagina}
+          <Catalogo
+            servicios={servicios}
+            errorServicios={errorServicios}
+            agregar={agregar}
+            puedeComprar={!vendedorActivo}
           />
+        )}
+        {pagina === 'contacto' && (!vendedorActivo ? <Contacto /> : restringido)}
+        {pagina === 'carrito' && (
+          !vendedorActivo ? (
+            <Carrito
+              carrito={carrito}
+              quitar={quitar}
+              vaciar={() => setCarrito([])}
+              sesion={sesion}
+              setPagina={setPagina}
+            />
+          ) : restringido
         )}
         {pagina === 'login' && <Login onLogin={entrar} />}
         {pagina === 'registro' && <Registro onLogin={entrar} />}
-        {pagina === 'pedidos' && (sesion ? <MisPedidos /> : restringido)}
+        {pagina === 'pedidos' && (sesion && !vendedorActivo ? <MisPedidos /> : restringido)}
+        {pagina === 'ordenes' && (puedeVerTodosLosPedidos(sesion) ? <Ordenes /> : restringido)}
         {pagina === 'admin' && (esAdmin(sesion) ? <Admin servicios={servicios} recargar={cargarServicios} /> : restringido)}
       </main>
       <Footer />
